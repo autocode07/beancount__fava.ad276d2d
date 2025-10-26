@@ -1,0 +1,52 @@
+ci:
+    skip: ["eslint"]
+repos:
+    - repo: https://github.com/psf/black
+      rev: 22.12.0
+      hooks:
+          - id: black
+    - repo: https://github.com/asottile/reorder_python_imports
+      rev: v3.9.0
+      hooks:
+          - id: reorder-python-imports
+            args:
+                - "--application-directories=.:src"
+                - "--add-import=from __future__ import annotations"
+    - repo: https://github.com/asottile/pyupgrade
+      rev: v3.3.1
+      hooks:
+          - id: pyupgrade
+            args: ["--py36-plus"]
+    - repo: https://github.com/charliermarsh/ruff-pre-commit
+      rev: v0.0.184
+      hooks:
+          - id: ruff
+    - repo: local
+      hooks:
+          - id: prettier
+            name: prettier
+            language: node
+            entry: prettier --write --list-different --ignore-unknown
+            require_serial: true
+            additional_dependencies:
+                - "prettier@2.8.1"
+                - "prettier-plugin-svelte@2.9.0"
+                - "svelte@3.54.0"
+          - id: stylelint
+            name: stylelint
+            language: node
+            entry: stylelint --fix
+            files: \.(css|svelte)$
+            require_serial: true
+            additional_dependencies:
+                - "stylelint@14.16.0"
+                - "stylelint-config-prettier@9.0.4"
+                - "stylelint-config-recess-order@3.0.0"
+                - "stylelint-config-standard@29.0.0"
+                - "postcss-html@1.5.0"
+          - id: eslint
+            name: eslint
+            language: node
+            entry: ./frontend/node_modules/eslint/bin/eslint.js --max-warnings 0
+            require_serial: true
+            files: \.(js|ts|svelte)$
