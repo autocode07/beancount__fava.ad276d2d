@@ -136,16 +136,6 @@ class Tree(Dict[str, TreeNode]):
             TreeNode: The account of that name or an empty account if the
             account is not in the tree.
         """
-        try:
-            return self[name]
-        except KeyError:
-            node = TreeNode(name)
-            if insert:
-                if name:
-                    parent = self.get(account.parent(name), insert=True)
-                    parent.children.append(node)
-                self[name] = node
-            return node
 
     def net_profit(
         self, options: BeancountOptions, account_name: str
