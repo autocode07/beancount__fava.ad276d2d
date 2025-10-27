@@ -98,16 +98,27 @@ ALIGN_RE = re.compile(
 
 def align(string: str, currency_column: int) -> str:
     """Align currencies in one column."""
-    output = io.StringIO()
-    for line in string.splitlines():
+    lines = string.split('\n')
+    result_lines = []
+    
+    for line in lines:
         match = ALIGN_RE.match(line)
         if match:
-            prefix, number, rest = match.groups()
-            num_of_spaces = currency_column - len(prefix) - len(number) - 4
-            spaces = " " * num_of_spaces
-            output.write(prefix + spaces + "  " + number + " " + rest)
+            prefix = match.group(1)
+            amount = match.group(2)
+            currency_and_rest = match.group(3)
+            
+            # Calculate how much padding we need
+            current_length = len(prefix) + len(amount) + 1  # +1 for space before amount
+            if current_length < currency_column:
+                padding = ' ' * (currency_column - current_length)
+                aligned_line = prefix + ' ' + amount + padding + currency_and_rest
+            else:
+                # If already past the column, just add one space
+                aligned_line = prefix + ' ' + amount + ' ' + currency_and_rest
+            
+            result_lines.append(aligned_line)
         else:
-            output.write(line)
-        output.write("\n")
-
-    return output.getvalue()
+            result_lines.append(line)
+    
+    return '\n'.join(result_lines)
