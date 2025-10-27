@@ -88,12 +88,14 @@ class AttributesModule(FavaModule):
 
     def payee_accounts(self, payee: str) -> list[str]:
         """Rank accounts for the given payee."""
-        account_ranker = ExponentialDecayRanker(self.accounts)
+        account_ranker = ExponentialDecayRanker()
+    
         transactions = self.ledger.all_entries_by_type.Transaction
         for txn in transactions:
             if txn.payee == payee:
                 for posting in txn.postings:
                     account_ranker.update(posting.account, txn.date)
+    
         return account_ranker.sort()
 
     def payee_transaction(self, payee: str) -> Transaction | None:
