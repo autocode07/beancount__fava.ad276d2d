@@ -141,12 +141,12 @@ def api_endpoint(func: Callable[..., Any]) -> Callable[[], Response]:
     def _wrapper() -> Response:
         if validator is not None:
             if method == "put":
+                data = request.args
+            else:
                 request_json = request.get_json(silent=True)
                 if request_json is None:
                     raise FavaAPIException("Invalid JSON request.")
                 data = request_json
-            else:
-                data = request.args
             res = func(*validator(data))
         else:
             res = func()
