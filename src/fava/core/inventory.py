@@ -33,7 +33,7 @@ class SimpleCounterInventory(Dict[str, Decimal]):
             self[key] = new_num
 
 
-class CounterInventory(Dict[InventoryKey, Decimal]):
+class CounterInventory():
     """A lightweight inventory.
 
     This is intended as a faster alternative to Beancount's Inventory class.
