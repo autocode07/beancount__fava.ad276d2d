@@ -106,30 +106,16 @@ def flag_to_type(flag: str) -> str:
 
 def should_show(account: TreeNode) -> bool:
     """Determine whether the account should be shown."""
-    if not account.balance_children.is_empty() or any(
-        should_show(a) for a in account.children
-    ):
+    # Show account if it has a non-zero balance
+    if account.balance:
         return True
-    ledger = g.ledger
-    filtered = g.filtered
-    if account.name not in ledger.accounts:
-        return False
-    fava_options = ledger.fava_options
-    if not fava_options.show_closed_accounts and filtered.account_is_closed(
-        account.name
-    ):
-        return False
-    if (
-        not fava_options.show_accounts_with_zero_balance
-        and account.balance.is_empty()
-    ):
-        return False
-    if (
-        not fava_options.show_accounts_with_zero_transactions
-        and not account.has_txns
-    ):
-        return False
-    return True
+    
+    # Show account if any of its children should be shown
+    for child in account.children.values():
+        if should_show(child):
+            return True
+    
+    return False
 
 
 def basename(file_path: str) -> str:
