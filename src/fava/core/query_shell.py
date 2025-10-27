@@ -92,23 +92,14 @@ class QueryShell(BQLShell, FavaModule):
     do_EOF = noop
 
     def on_Select(self, statement):
-        # pylint: disable=invalid-name
+        """TODO: Implement this function"""
+        self._loadfun()
         try:
-            c_query = query_compile.compile(
-                statement,
-                self.env_targets,
-                self.env_postings,
-                self.env_entries,
-            )
-        except CompilationError as exc:
-            print(f"ERROR: {str(exc).rstrip('.')}.", file=self.outfile)
-            return
-        rtypes, rrows = execute_query(c_query, self.entries, self.options_map)
-
-        if not rrows:
-            print("(empty)", file=self.outfile)
-
-        self.result = rtypes, rrows
+            c_query = query_compile.compile(statement, self.entries, self.options_map)
+            rtypes, rrows = execute_query(c_query, self.entries, self.options_map)
+            self.result = (rtypes, rrows)
+        except (CompilationError, Exception) as exc:
+            print(f"ERROR: {exc}", file=self.outfile)
 
     def execute_query(self, entries: Entries, query: str):
         """Run a query.
