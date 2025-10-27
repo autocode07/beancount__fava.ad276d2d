@@ -68,7 +68,8 @@ def _json_api_exception(error: FavaAPIException) -> Response:
 
 @json_api.errorhandler(OSError)
 def _json_api_oserror(error: OSError) -> Response:
-    return json_err(error.strerror)
+    """TODO: Implement this function"""
+    return json_err(str(error))
 
 
 @json_api.errorhandler(ValidationError)
