@@ -557,15 +557,18 @@ class FavaLedger:
             A list of pairs of commodities. Pairs of operating currencies will
             be given in both directions not just in the one found in file.
         """
-        fw_pairs = self.price_map.forward_pairs
-        bw_pairs = []
-        for currency_a, currency_b in fw_pairs:
-            if (
-                currency_a in self.options["operating_currency"]
-                and currency_b in self.options["operating_currency"]
-            ):
-                bw_pairs.append((currency_b, currency_a))
-        return sorted(fw_pairs + bw_pairs)
+        pairs = set()
+        operating_currencies = set(self.options.get('operating_currency', []))
+    
+        # Get all commodity pairs from the price map
+        for (base, quote) in self.price_map.keys():
+            pairs.add((base, quote))
+        
+            # If either commodity is an operating currency, add the reverse pair
+            if base in operating_currencies or quote in operating_currencies:
+                pairs.add((quote, base))
+    
+        return sorted(list(pairs))
 
     def statement_path(self, entry_hash: str, metadata_key: str) -> str:
         """Returns the path for a statement found in the specified entry."""
