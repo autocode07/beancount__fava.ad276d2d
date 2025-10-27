@@ -110,7 +110,6 @@ def validate_func_arguments(
     def validator(mapping: Mapping[str, str]) -> list[str]:
         args: list[str] = []
         for param, type_ in params:
-            val = mapping.get(param, None)
             if val is None:
                 raise ValidationError(f"Parameter `{param}` is missing.")
             if not isinstance(val, type_):
